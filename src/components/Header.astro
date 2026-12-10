@@ -1,0 +1,130 @@
+---
+import { blogHref, getLangFromUrl, homeAnchor, localeHome, localeSwitchHref, useTranslations } from '../i18n/utils';
+import { pairedPostHrefs } from '../lib/blog-translations';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const home = localeHome(lang);
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const pair = await pairedPostHrefs(path);
+// A Portuguese-only post has no English URL at the same slug. Send EN to the English index.
+const ptOnlyPost = !pair && lang === 'pt' && /^\/pt\/blog\/[^/]+\/$/.test(path);
+const enHref = pair?.en ?? (ptOnlyPost ? '/blog' : localeSwitchHref(path, 'en'));
+const ptHref = pair?.pt ?? localeSwitchHref(path, 'pt');
+---
+
+<header>
+  <nav>
+    <div class="logo">
+      <span class="logo-full">LEONARDO RUSSO</span>
+      <span class="logo-short">LR</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href={home}>{t('nav.home')}</a></li>
+      <li><a href={homeAnchor(lang, 'about')}>{t('nav.about')}</a></li>
+      <li><a href={homeAnchor(lang, 'work')}>{t('nav.work')}</a></li>
+      <li><a href={blogHref}>{t('nav.blog')}</a></li>
+      <li><a href={homeAnchor(lang, 'contact')}>{t('nav.contact')}</a></li>
+      <li class="lang-switch" aria-label={t('nav.lang.label')}>
+        <a
+          href={enHref}
+          lang="en"
+          aria-current={lang === 'en' ? 'page' : undefined}
+        >{t('nav.lang.en')}</a>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <a
+          href={ptHref}
+          lang="pt-BR"
+          aria-current={lang === 'pt' ? 'page' : undefined}
+        >{t('nav.lang.pt')}</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<style>
+  header {
+    padding: 32px 0;
+    border-bottom: 1px solid #222;
+  }
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -1px;
+  }
+
+  .logo-short {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .logo-full {
+      display: none;
+    }
+    .logo-short {
+      display: block;
+      font-size: 32px;
+      letter-spacing: -2px;
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+    align-items: center;
+  }
+
+  .nav-links a {
+    color: #aaa;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover,
+  .nav-links a[aria-current="page"] {
+    color: #fff;
+  }
+
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .lang-sep {
+    color: #555;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  @media (max-width: 800px) {
+    nav {
+      flex-wrap: wrap;
+      row-gap: 12px;
+    }
+
+    .nav-links {
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .nav-links a,
+    .lang-sep {
+      font-size: 13px;
+    }
+  }
+</style>

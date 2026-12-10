@@ -1,0 +1,24 @@
+---
+import { copy, destinations, homeHref, type Locale } from './content';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = copy[locale];
+---
+
+<div class="world-fallback">
+  <p class="boot-kicker">{t.bootKicker}</p>
+  <h1>{t.fallbackTitle}</h1>
+  <p>{t.fallbackBody}</p>
+  <ul>
+    {destinations.map((dest) => (
+      <li>
+        <a href={dest.href(locale)}>{dest.label[locale]}</a>
+      </li>
+    ))}
+  </ul>
+  <a class="back-link" href={homeHref(locale)}>{t.back}</a>
+</div>

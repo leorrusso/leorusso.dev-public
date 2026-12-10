@@ -1,0 +1,33 @@
+---
+interface Props {
+  current: 'en' | 'pt';
+  enHref: string;
+  ptHref: string;
+}
+
+const { current, enHref, ptHref } = Astro.props;
+const idle = "color:#888;text-decoration:none;font-weight:600;";
+const active = "color:#fff;text-decoration:none;font-weight:600;";
+---
+
+<nav aria-label={current === 'pt' ? 'Idioma' : 'Language'} style="display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:12px;letter-spacing:1px;">
+  <a
+    href={enHref}
+    lang="en"
+    hreflang="en"
+    aria-current={current === 'en' ? 'page' : undefined}
+    style={current === 'en' ? active : idle}
+    onmouseover="this.style.color='#fff'"
+    onmouseout="this.style.color=this.getAttribute('aria-current')?'#fff':'#888'"
+  >EN</a>
+  <span aria-hidden="true" style="color:#555;">/</span>
+  <a
+    href={ptHref}
+    lang="pt-BR"
+    hreflang="pt-BR"
+    aria-current={current === 'pt' ? 'page' : undefined}
+    style={current === 'pt' ? active : idle}
+    onmouseover="this.style.color='#fff'"
+    onmouseout="this.style.color=this.getAttribute('aria-current')?'#fff':'#888'"
+  >PT</a>
+</nav>

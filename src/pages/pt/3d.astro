@@ -1,0 +1,23 @@
+---
+import WorldLayout from '../../layouts/WorldLayout.astro';
+import WorldFallback from '../../components/world/WorldFallback.astro';
+import WorldApp from '../../components/world/WorldApp';
+import { copy } from '../../components/world/content';
+
+const locale = 'pt' as const;
+const t = copy[locale];
+---
+
+<WorldLayout title={t.metaTitle} description={t.metaDescription} locale={locale}>
+  <div class="world-boot">
+    <div class="boot-card">
+      <p class="boot-kicker">{t.bootKicker}</p>
+      <h1>{t.bootTitle}</h1>
+      <p>{t.bootBody}</p>
+    </div>
+  </div>
+  <WorldApp client:only="react" locale={locale} />
+  <noscript>
+    <WorldFallback locale={locale} />
+  </noscript>
+</WorldLayout>

@@ -1,0 +1,92 @@
+---
+import '../styles/global.css';
+import { absoluteLocaleUrl, canonicalHref, getLangFromUrl, htmlLang, unlocalizedPath } from '../i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Reciprocal hreflang for the same path in each locale (home, /links). */
+  alternates?: boolean;
+  /**
+   * Explicit alternate paths for a translated pair whose slugs can differ
+   * (a blog post and its Portuguese version). Omit on single-language pages.
+   */
+  hrefLang?: { en: string; pt: string };
+  /**
+   * Site-relative or absolute image. When set, the page emits Open Graph
+   * tags and a Twitter summary card. Omit it and other pages stay unchanged.
+   */
+  image?: string;
+  /** Open Graph type. Used only together with `image`. */
+  ogType?: string;
+}
+
+const {
+  title = "Leonardo Russo",
+  description = "AI Engineer",
+  alternates = false,
+  hrefLang,
+  image,
+  ogType = "website",
+} = Astro.props;
+
+const locale = getLangFromUrl(Astro.url);
+const lang = htmlLang(locale);
+const site = Astro.site ?? new URL('https://leorusso.dev');
+const canonical = canonicalHref(Astro.url.pathname, site);
+const pagePath = unlocalizedPath(Astro.url.pathname);
+const showAlternates = Boolean(hrefLang) || alternates;
+const enAlternate = hrefLang
+  ? canonicalHref(hrefLang.en, site)
+  : alternates
+    ? absoluteLocaleUrl('en', pagePath)
+    : '';
+const ptAlternate = hrefLang
+  ? canonicalHref(hrefLang.pt, site)
+  : alternates
+    ? absoluteLocaleUrl('pt', pagePath)
+    : '';
+const ogImage = image ? new URL(image, site).href : '';
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="canonical" href={canonical} />
+    {showAlternates && (
+      <>
+        <link rel="alternate" hreflang="en" href={enAlternate} />
+        <link rel="alternate" hreflang="pt-BR" href={ptAlternate} />
+        <link rel="alternate" hreflang="x-default" href={enAlternate} />
+      </>
+    )}
+    {image && (
+      <>
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:type" content={ogType} />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={ogImage} />
+      </>
+    )}
+  </head>
+  <body class="bg-black text-white font-sans antialiased">
+    <slot />
+
+    <footer class="border-t border-white/10 mt-20">
+      <div class="max-w-5xl mx-auto px-6 py-8 text-xs text-white/50 tracking-widest">
+        © {new Date().getFullYear()} LEONARDO RUSSO
+      </div>
+    </footer>
+  </body>
+</html>

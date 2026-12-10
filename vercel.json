@@ -1,0 +1,24 @@
+{
+  "redirects": [
+    {
+      "source": "/blog/2026-08-07-the-88-percent-problem",
+      "destination": "/blog/crossing-the-ai-agent-death-valley/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/2026-08-07-the-88-percent-problem/",
+      "destination": "/blog/crossing-the-ai-agent-death-valley/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/crossing-agent-death-valley",
+      "destination": "/blog/crossing-the-ai-agent-death-valley/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/crossing-agent-death-valley/",
+      "destination": "/blog/crossing-the-ai-agent-death-valley/",
+      "statusCode": 301
+    }
+  ]
+}
